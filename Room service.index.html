@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>酒店英语 · 客房送餐服务测评（40+30+15+10）</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Roboto, 'PingFang SC', sans-serif;
+            background: #f0f2f5;
+            margin: 0;
+            padding: 16px;
+        }
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 32px;
+            padding: 20px 24px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        }
+        h2 { margin: 0 0 8px; color: #1e4663; }
+        .scoreboard {
+            background: #e9ecef;
+            border-radius: 28px;
+            padding: 12px 20px;
+            margin-bottom: 24px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 12px;
+            font-weight: 600;
+        }
+        .part-nav {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+            border-bottom: 2px solid #dee2e6;
+            padding-bottom: 8px;
+        }
+        .part-btn {
+            background: none;
+            border: none;
+            font-size: 1rem;
+            font-weight: 600;
+            padding: 6px 20px;
+            border-radius: 40px;
+            cursor: pointer;
+            color: #495057;
+        }
+        .part-btn.active {
+            background: #0077b6;
+            color: white;
+        }
+        .part-panel { display: none; }
+        .active-panel { display: block; }
+        .question-card {
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 18px;
+            margin-bottom: 20px;
+            border: 1px solid #e9ecef;
+        }
+        .play-btn {
+            background: #d4e0ec;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: 500;
+            margin-right: 12px;
+            font-size: 1rem;
+        }
+        .play-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .options {
+            margin: 12px 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .option {
+            background: #f1f3f5;
+            padding: 8px 18px;
+            border-radius: 40px;
+            cursor: pointer;
+            border: 1px solid #dee2e6;
+        }
+        .option.selected {
+            background: #28a745;
+            color: white;
+            border-color: #28a745;
+        }
+        .multi-opt {
+            margin: 8px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        button.submit-btn {
+            background: #0077b6;
+            color: white;
+            border: none;
+            padding: 8px 24px;
+            border-radius: 40px;
+            font-weight: bold;
+            margin-top: 8px;
+            cursor: pointer;
+        }
+        .record-area {
+            background: #f8f9fa;
+            padding: 16px;
+            border-radius: 20px;
+            margin-top: 12px;
+        }
+        .feedback {
+            background: #fff3cd;
+            padding: 10px;
+            border-radius: 16px;
+            margin-top: 10px;
+            font-size: 0.9rem;
+        }
+        .manual-input {
+            margin-top: 8px;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .manual-input input {
+            flex: 1;
+            padding: 8px;
+            border-radius: 24px;
+            border: 1px solid #ced4da;
+        }
+        .warning-limit {
+            color: #c92a2a;
+            font-size: 0.75rem;
+            margin-left: 8px;
+        }
+        .audio-hint {
+            background: #e2f0fa;
+            padding: 8px 12px;
+            border-radius: 28px;
+            margin-bottom: 16px;
+            font-size: 0.85rem;
+            text-align: center;
+        }
+        footer {
+            text-align: center;
+            margin-top: 32px;
+            font-size: 0.75rem;
+            color: #6c757d;
+        }
+        button:disabled { opacity: 0.6; }
+        .scrollable { max-height: 500px; overflow-y: auto; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>🍽️ 酒店英语 · 客房送餐服务测评</h2>
+    <div class="audio-hint">🔊 英式英语男声，点击播放即可收听（首次播放若无声，请再点一次）</div>
+    <div class="scoreboard">
+        <span>📖 单词听力 (40题): <span id="scorePart1">0</span>/20</span>
+        <span>🎧 句子听力 (30题): <span id="scorePart2">0</span>/30</span>
+        <span>💬 情景多选 (15题): <span id="scorePart3">0</span>/30</span>
+        <span>🎙️ 口语交互 (10题): <span id="scorePart4">0</span>/20</span>
+        <span>🏆 总分: <strong id="totalScore">0</strong>/100</span>
+    </div>
+    <div class="part-nav">
+        <button class="part-btn active" data-part="1">单词听力</button>
+        <button class="part-btn" data-part="2">句子听力</button>
+        <button class="part-btn" data-part="3">情景多选</button>
+        <button class="part-btn" data-part="4">口语交互</button>
+    </div>
+    <div id="part1" class="part-panel active-panel"></div>
+    <div id="part2" class="part-panel"></div>
+    <div id="part3" class="part-panel"></div>
+    <div id="part4" class="part-panel"></div>
+    <footer>🔊 每段音频最多播放两次 | 🎙️ 口语录音需授权麦克风，失败请使用手动输入。</footer>
+</div>
+
+<script>
+    // ===================== 第一部分：单词 40 个（餐具/玻璃器皿） =====================
+    const wordBank = [
+        { word: "water goblet", meaning: "水杯" }, { word: "tea cup", meaning: "茶杯" },
+        { word: "highball glass", meaning: "高球杯" }, { word: "coffee cup", meaning: "咖啡杯" },
+        { word: "juice glass", meaning: "果汁杯" }, { word: "dinner plate", meaning: "西餐用大盘" },
+        { word: "red wine glass", meaning: "红葡萄酒杯" }, { word: "white wine glass", meaning: "白葡萄酒杯" },
+        { word: "entree plate", meaning: "主菜餐盘" }, { word: "champagne glass", meaning: "香槟杯" },
+        { word: "knife", meaning: "餐刀" }, { word: "fork", meaning: "餐叉" },
+        { word: "whisky glass", meaning: "威士忌酒杯" }, { word: "spoon", meaning: "匙，勺子" },
+        { word: "glassware", meaning: "玻璃器皿" }, { word: "crockery", meaning: "陶器" },
+        { word: "cutlery", meaning: "刀具" }, { word: "chinaware", meaning: "瓷器" },
+        { word: "tableware", meaning: "餐具" }, { word: "ice bucket", meaning: "冰桶" },
+        { word: "trolley", meaning: "手推车" }, { word: "sugar pot", meaning: "糖罐" },
+        { word: "heater", meaning: "加热器" }, { word: "ashtray", meaning: "烟灰缸" },
+        { word: "tray", meaning: "托盘" }, { word: "cruet set", meaning: "调味瓶组" },
+        { word: "napkin", meaning: "餐巾" }, { word: "bottle opener", meaning: "开瓶器" },
+        { word: "rack", meaning: "架子" }, { word: "toothpick holder", meaning: "牙签筒" },
+        { word: "toast rack", meaning: "烤面包片架" }, { word: "teapot", meaning: "茶壶" },
+        { word: "water jug", meaning: "水壶" }, { word: "plate cover", meaning: "餐盘盖" },
+        { word: "continental breakfast", meaning: "欧陆式早餐" }, { word: "American breakfast", meaning: "美式早餐" },
+        { word: "English breakfast", meaning: "英式早餐" }, { word: "croissant", meaning: "羊角面包" },
+        { word: "omelet", meaning: "煎蛋卷" }, { word: "cereal", meaning: "麦片" }
+    ];
+    const WORD_SCORE_PER = 20 / wordBank.length; // 0.5
+
+    // ===================== 第二部分：句子 30 个（从原文档精选） =====================
+    const sentenceBank = [
+        { eng: "Good morning. Room Service. Devi speaking. May I help you?", chn: "早晨好，送餐服务。我是Devi，有什么能帮您的吗？" },
+        { eng: "When should I send the breakfast to your room?", chn: "我什么时候把您的早餐送到房间？" },
+        { eng: "May I have your name and room number, please?", chn: "请问您的姓名和房号是多少？" },
+        { eng: "May I know your room number? Your order will be ready very soon.", chn: "请问您的房号是多少？您的点餐很快就好。" },
+        { eng: "You'd like a continental breakfast and your room number is 1013.", chn: "您需要的是欧陆式早餐，您的房间号是1013。" },
+        { eng: "Would you like anything else?", chn: "还需要点别的吗？" },
+        { eng: "What would you like to have, sir?", chn: "您想要点些什么，先生？" },
+        { eng: "What would you like to drink?", chn: "您想要喝点什么？" },
+        { eng: "How would you like your steak? Rare, medium, or well done?", chn: "您的牛排要几分熟？三分、五分还是全熟？" },
+        { eng: "What vegetables would you like?", chn: "您想要点些什么蔬菜？" },
+        { eng: "Would you like your fried eggs with bacon, sausage or ham?", chn: "您的煎蛋需要配培根、香肠或者火腿吗？" },
+        { eng: "Would you like tea or coffee?", chn: "您想要茶还是咖啡？" },
+        { eng: "What kind of breakfast would you like, English-style or American?", chn: "您想要哪种早餐？英式还是美式？" },
+        { eng: "How would you like your egg, sunny-side up or turn-over?", chn: "您的煎蛋要单面煎还是双面煎？" },
+        { eng: "How would you like your coffee, with sugar or milk, ma'am?", chn: "夫人，请问咖啡加糖或牛奶吗？" },
+        { eng: "How would you like your eggs - scrambled, fried or boiled, sir?", chn: "您想要什么样的鸡蛋，炒蛋、煎蛋还是水煮蛋？" },
+        { eng: "Would you care to order from the menu?", chn: "您要点菜吗？" },
+        { eng: "Would you like porridge or cornflakes?", chn: "您想要麦片粥还是玉米薄饼？" },
+        { eng: "You ordered a cup of coffee with cream, bacon and two fried eggs. Is that right?", chn: "您点了一杯加奶油的咖啡、培根、两个煎蛋。对吗？" },
+        { eng: "You ordered a continental breakfast with tomato juice and black coffee for one person.", chn: "您点了一份欧陆式早餐，外加番茄汁和浓咖啡。" },
+        { eng: "Which breakfast would you like?", chn: "您喜欢什么样的早餐？" },
+        { eng: "What would you like to start with?", chn: "您首先想点什么？" },
+        { eng: "Would you like a fruit juice or a plate of fruit?", chn: "您是想要果汁还是果盘？" },
+        { eng: "What cereal would you like?", chn: "您想要哪种麦片？" },
+        { eng: "How many minutes would you like your egg boiled?", chn: "您想要鸡蛋煮多长时间？" },
+        { eng: "What sauce would you like?", chn: "您喜欢什么酱？" },
+        { eng: "Would you like some Danish pastries or toast?", chn: "您是想要丹麦甜糕饼还是烤面包？" },
+        { eng: "May I recommend the soup of the day?", chn: "我能给您推荐我们今天的汤吗？" },
+        { eng: "OK, we'll send it right up.", chn: "好的，我们马上送上去。" },
+        { eng: "I'll bring your order to your room right away.", chn: "我马上将您点的餐送到您的房间。" }
+    ];
+    const SENT_SCORE_PER = 30 / sentenceBank.length; // 1.0
+
+    // ===================== 第三部分：情景多选 15 个（客房送餐常见场景） =====================
+    const scenarios = [
+        { guest: "I'd like to order breakfast. What do you have?", correct: [0,1,2,3], options: ["We have Continental, American, Chinese and Japanese breakfast.", "Would you like tea or coffee?", "What juice would you prefer?", "May I have your room number, please?", "Sorry, we are closed.", "I don't know."] },
+        { guest: "I want an American breakfast with fried eggs, sunny-side up.", correct: [0,1,2], options: ["Toast, Danish or croissant?", "How about cereal?", "What kind of juice do you prefer?", "That's not available.", "Please hang up.", "No eggs today."] },
+        { guest: "I'd like a continental breakfast with coffee and croissant.", correct: [0,1], options: ["Would you like any juice?", "Could I have your name and room number?", "We don't serve coffee.", "Croissant is sold out.", "Only Chinese breakfast.", "No."] },
+        { guest: "Is it still possible to order breakfast now?", correct: [0,1], options: ["Yes, we serve breakfast until 10 a.m.", "What would you like to have?", "No, it's too late.", "Call back tomorrow.", "Sorry, kitchen is closed.", "Maybe."] },
+        { guest: "How would you like your eggs done?", correct: [0,1,2], options: ["Fried, scrambled or boiled?", "Sunny-side up or over-easy?", "Would you like them with bacon?", "I don't care.", "Any way.", "No eggs."] },
+        { guest: "What's the difference between English and American breakfast?", correct: [0,1], options: ["English breakfast includes beans and sausage, American often has pancakes.", "Both include eggs and meat, but sides differ.", "They are exactly the same.", "No difference.", "English is better.", "American is cheaper."] },
+        { guest: "Can I have a glass of fresh orange juice?", correct: [0,1], options: ["Certainly, would you like anything else?", "Fresh orange juice, coming right up.", "We only have apple juice.", "No.", "Out of stock.", "Maybe tomorrow."] },
+        { guest: "How long will my order take?", correct: [0,1], options: ["It will be ready in about 20 minutes.", "I'll send it up as soon as possible.", "At least one hour.", "Never.", "I don't know.", "Please wait indefinitely."] },
+        { guest: "I need a gluten-free breakfast.", correct: [0,1], options: ["We have gluten-free options like fruit and yogurt.", "Let me check with the kitchen for you.", "We don't have anything.", "Gluten-free is not available.", "Sorry.", "What is gluten?"] },
+        { guest: "Could you repeat my order, please?", correct: [0], options: ["Of course. You ordered a continental breakfast with coffee.", "No.", "I forgot.", "Please hold.", "Call back later.", "Not possible."] },
+        { guest: "I'm in a hurry. Can you send it in 10 minutes?", correct: [0,1], options: ["I'll do my best to expedite your order.", "Let me check with the kitchen.", "No, impossible.", "You should have ordered earlier.", "Sorry, no.", "Wait."] },
+        { guest: "What's the total cost?", correct: [0,1], options: ["The total is 60 yuan including service charge.", "May I have your room number to check?", "I don't know.", "It's free.", "Very expensive.", "Not sure."] },
+        { guest: "Can I have the bill in my room?", correct: [0], options: ["Yes, the bill will be brought with your order.", "No.", "You must come down.", "Pay online.", "Only cash.", "Not allowed."] },
+        { guest: "I didn't order this. There's a mistake.", correct: [0,1], options: ["I'm very sorry, let me correct it immediately.", "What should be removed or added?", "It's your fault.", "Too bad.", "Complain to the manager.", "No refund."] },
+        { guest: "Thank you for the great service.", correct: [0], options: ["You're welcome. Enjoy your meal!", "No problem.", "Ok.", "Bye.", "Thanks.", "Good."] }
+    ];
+    // 确保每个情景的正确答案数组索引正确（每个场景前3个通常正确，具体已手动设置）
+    // 修正正确答案索引（手动检查）
+    const scenarioCorrect = [
+        [0,1,2,3], [0,1,2], [0,1], [0,1], [0,1,2], [0,1], [0,1], [0,1], [0,1], [0], [0,1], [0,1], [0], [0,1], [0]
+    ];
+    for (let i=0; i<scenarios.length; i++) {
+        scenarios[i].correct = scenarioCorrect[i];
+    }
+    const SCENE_SCORE_PER = 30 / scenarios.length; // 2分/题
+
+    // ===================== 第四部分：口语交互 10 个（基于送餐对话） =====================
+    const oralTasks = [
+        { guest: "Good morning. Is it still possible to order breakfast now?", keywords: ["yes", "possible", "serve", "breakfast", "until"], sample: "Yes, sir. We serve breakfast until 9:30 a.m. What would you like to have?" },
+        { guest: "I'm not sure. What do you have?", keywords: ["continental", "american", "japanese", "chinese", "prefer"], sample: "We have Continental, American, Japanese or Chinese breakfast. Which would you prefer?" },
+        { guest: "One Continental breakfast with coffee, please.", keywords: ["continental", "coffee", "toast", "danish", "croissant"], sample: "Toast, Danish pastry or croissant?" },
+        { guest: "Croissant, please.", keywords: ["name", "room number", "please"], sample: "Could I have your name and room number, please?" },
+        { guest: "This is Bill Smith from Room 1005.", keywords: ["repeat", "order", "continental", "coffee", "croissant"], sample: "So one Continental breakfast with coffee and croissant. Right?" },
+        { guest: "Yes, that's correct.", keywords: ["thank", "order", "sent", "minutes"], sample: "Thank you for your calling, Mr. Smith. Your order will be sent in 10 minutes." },
+        { guest: "Where should I put the tray?", keywords: ["table", "over there", "anywhere", "place"], sample: "Just put it on the table over there, please." },
+        { guest: "How much is the total?", keywords: ["total", "yuan", "bill", "sign"], sample: "The total is 60 yuan. Could you sign your name here, please?" },
+        { guest: "Can I have a copy of the menu for tomorrow?", keywords: ["menu", "sure", "bring", "right away"], sample: "Sure, I'll bring it to you right away." },
+        { guest: "Thank you very much.", keywords: ["welcome", "enjoy", "meal", "pleasure"], sample: "You're welcome. Enjoy your meal!" }
+    ];
+    const ORAL_TOTAL = 20;
+    const PER_ORAL = ORAL_TOTAL / oralTasks.length; // 2分/题
+
+    // ===================== 全局变量 =====================
+    let p1Answers = new Array(wordBank.length).fill(null);
+    let p2Answers = new Array(sentenceBank.length).fill(null);
+    let p3Answers = scenarios.map(() => []);
+    let p4Scores = new Array(oralTasks.length).fill(0);
+    let p4Recognized = new Array(oralTasks.length).fill("");
+    let audioPlayCount = new Map();
+    let scores = { part1:0, part2:0, part3:0, part4:0 };
+    let audioActivated = false;
+
+    // ===================== 英式男声初始化 =====================
+    let preferredVoice = null;
+    function getBestBritishMaleVoice() {
+        if (!window.speechSynthesis) return null;
+        const voices = window.speechSynthesis.getVoices();
+        const priority = ["Google UK English Male", "Microsoft George", "Daniel", "UK English Male", "British English Male"];
+        for (let name of priority) {
+            let found = voices.find(v => v.name.includes(name) && v.lang.startsWith("en"));
+            if (found) return found;
+        }
+        let gbMale = voices.find(v => v.lang.includes("GB") && (v.name.toLowerCase().includes("male") || v.name.toLowerCase().includes("man")));
+        if (gbMale) return gbMale;
+        let british = voices.find(v => v.lang.includes("GB"));
+        if (british) return british;
+        return voices.find(v => v.lang.startsWith("en"));
+    }
+    function initVoice() {
+        if (preferredVoice) return;
+        preferredVoice = getBestBritishMaleVoice();
+        if (preferredVoice) console.log("语音:", preferredVoice.name);
+    }
+    if (window.speechSynthesis) {
+        window.speechSynthesis.onvoiceschanged = initVoice;
+        setTimeout(initVoice, 300);
+        initVoice();
+    }
+    function activateSpeechOnMobile() {
+        if (audioActivated) return;
+        if (window.speechSynthesis) {
+            let silent = new SpeechSynthesisUtterance('');
+            silent.volume = 0;
+            window.speechSynthesis.speak(silent);
+            audioActivated = true;
+        }
+    }
+    function speakBritish(text, btnElement) {
+        if (!text) return;
+        activateSpeechOnMobile();
+        if (!preferredVoice) initVoice();
+        let key = btnElement.id;
+        if (!key) { key = 'btn_' + Math.random(); btnElement.id = key; }
+        let count = audioPlayCount.get(key) || 0;
+        if (count >= 2) {
+            btnElement.disabled = true;
+            let parent = btnElement.parentNode;
+            if (!parent.querySelector('.warning-limit')) {
+                let warn = document.createElement('span');
+                warn.className = 'warning-limit';
+                warn.innerText = '(已达上限)';
+                parent.appendChild(warn);
+            }
+            alert("音频最多播放两次！");
+            return;
+        }
+        try {
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = "en-GB";
+            utterance.rate = 0.88;
+            utterance.pitch = 0.95;
+            if (preferredVoice) utterance.voice = preferredVoice;
+            utterance.onerror = (e) => { console.warn(e); setTimeout(() => window.speechSynthesis.speak(utterance), 100); };
+            window.speechSynthesis.speak(utterance);
+            audioPlayCount.set(key, count + 1);
+            if (count + 1 === 2) {
+                btnElement.disabled = true;
+                let parent = btnElement.parentNode;
+                if (!parent.querySelector('.warning-limit')) {
+                    let warn = document.createElement('span');
+                    warn.className = 'warning-limit';
+                    warn.innerText = '(已达上限)';
+                    parent.appendChild(warn);
+                }
+            }
+        } catch(e) { alert("语音播放失败"); }
+    }
+
+    // ===================== 辅助函数 =====================
+    function getDistractorsWord(correct) {
+        let others = wordBank.map(w => w.meaning).filter(m => m !== correct);
+        let shuffled = others.sort(() => 0.5 - Math.random());
+        let opts = [correct];
+        for (let i=0; i<3 && i<shuffled.length; i++) opts.push(shuffled[i]);
+        while(opts.length < 4) opts.push("备选");
+        return opts.sort(() => 0.5 - Math.random());
+    }
+    function getDistractorsSent(correct) {
+        let others = sentenceBank.map(s => s.chn).filter(c => c !== correct);
+        let shuffled = others.sort(() => 0.5 - Math.random());
+        let opts = [correct];
+        for (let i=0; i<3 && i<shuffled.length; i++) opts.push(shuffled[i]);
+        while(opts.length < 4) opts.push("干扰句");
+        return opts.sort(() => 0.5 - Math.random());
+    }
+
+    // 渲染第一部分
+    function renderPart1() {
+        let html = `<div class="question-card"><h3>📖 单词听力 (共${wordBank.length}题，每题${WORD_SCORE_PER.toFixed(2)}分)</h3><div class="scrollable">`;
+        wordBank.forEach((item, i) => {
+            let opts = getDistractorsWord(item.meaning);
+            html += `<div style="margin-bottom:20px;">
+                <button class="play-btn" id="wordBtn_${i}">▶ 播放单词</button>
+                <div class="options" id="wordOpts_${i}">`;
+            opts.forEach(opt => {
+                html += `<span class="option" data-q="${i}" data-val="${opt}">${opt}</span>`;
+            });
+            html += `</div></div>`;
+        });
+        html += `</div><button class="submit-btn" id="submitP1">提交第一部分</button></div>`;
+        document.getElementById('part1').innerHTML = html;
+        for (let i=0; i<wordBank.length; i++) {
+            let btn = document.getElementById(`wordBtn_${i}`);
+            if (btn) btn.onclick = (e) => { e.preventDefault(); speakBritish(wordBank[i].word, btn); };
+        }
+        document.querySelectorAll('#part1 .option').forEach(el => {
+            el.onclick = () => {
+                let q = el.dataset.q;
+                let val = el.dataset.val;
+                p1Answers[q] = val;
+                document.querySelectorAll(`#wordOpts_${q} .option`).forEach(o => o.classList.remove('selected'));
+                el.classList.add('selected');
+            };
+        });
+        document.getElementById('submitP1').onclick = () => {
+            let total = 0;
+            wordBank.forEach((w, i) => { if(p1Answers[i] === w.meaning) total += WORD_SCORE_PER; });
+            scores.part1 = total;
+            document.getElementById('scorePart1').innerText = total.toFixed(2);
+            updateTotal();
+            alert(`单词得分: ${total.toFixed(2)}/20`);
+        };
+    }
+
+    // 渲染第二部分
+    function renderPart2() {
+        let html = `<div class="question-card"><h3>🎧 句子听力 (共${sentenceBank.length}题，每题${SENT_SCORE_PER.toFixed(2)}分)</h3><div class="scrollable">`;
+        sentenceBank.forEach((item, i) => {
+            let opts = getDistractorsSent(item.chn);
+            html += `<div style="margin-bottom:20px;">
+                <button class="play-btn" id="sentBtn_${i}">▶ 播放句子</button>
+                <div class="options" id="sentOpts_${i}">`;
+            opts.forEach(opt => {
+                html += `<span class="option" data-s="${i}" data-val="${opt}">${opt}</span>`;
+            });
+            html += `</div></div>`;
+        });
+        html += `</div><button class="submit-btn" id="submitP2">提交第二部分</button></div>`;
+        document.getElementById('part2').innerHTML = html;
+        for (let i=0; i<sentenceBank.length; i++) {
+            let btn = document.getElementById(`sentBtn_${i}`);
+            if (btn) btn.onclick = (e) => { e.preventDefault(); speakBritish(sentenceBank[i].eng, btn); };
+        }
+        document.querySelectorAll('#part2 .option').forEach(el => {
+            el.onclick = () => {
+                let s = el.dataset.s;
+                let val = el.dataset.val;
+                p2Answers[s] = val;
+                document.querySelectorAll(`#sentOpts_${s} .option`).forEach(o => o.classList.remove('selected'));
+                el.classList.add('selected');
+            };
+        });
+        document.getElementById('submitP2').onclick = () => {
+            let total = 0;
+            sentenceBank.forEach((s, i) => { if(p2Answers[i] === s.chn) total += SENT_SCORE_PER; });
+            scores.part2 = total;
+            document.getElementById('scorePart2').innerText = total.toFixed(2);
+            updateTotal();
+            alert(`句子得分: ${total.toFixed(2)}/30`);
+        };
+    }
+
+    // 渲染第三部分
+    function renderPart3() {
+        let html = `<div class="question-card"><h3>💬 情景不定项选择 (共${scenarios.length}题，每题${SCENE_SCORE_PER}分) — 听客人语音后选择所有合适的回答</h3><div class="scrollable">`;
+        scenarios.forEach((sc, idx) => {
+            html += `<div style="margin-bottom:30px; border-top:1px solid #eee; padding-top:15px;">
+                <button class="play-btn" id="scenBtn_${idx}">▶ 播放客人语音</button>
+                <div><strong>请选择所有合适的服务员回答（不定项选择）:</strong></div>`;
+            sc.options.forEach((opt, optIdx) => {
+                let checked = p3Answers[idx].includes(optIdx) ? 'checked' : '';
+                html += `<div class="multi-opt">
+                            <label><input type="checkbox" data-sc="${idx}" data-opt="${optIdx}" ${checked}> ${opt}</label>
+                         </div>`;
+            });
+            html += `</div>`;
+        });
+        html += `</div><button class="submit-btn" id="submitP3">提交第三部分</button></div>`;
+        document.getElementById('part3').innerHTML = html;
+        for (let i=0; i<scenarios.length; i++) {
+            let btn = document.getElementById(`scenBtn_${i}`);
+            if (btn) btn.onclick = (e) => { e.preventDefault(); speakBritish(scenarios[i].guest, btn); };
+        }
+        document.querySelectorAll('#part3 input[type="checkbox"]').forEach(cb => {
+            cb.onchange = () => {
+                let scIdx = parseInt(cb.dataset.sc);
+                let optIdx = parseInt(cb.dataset.opt);
+                if (!p3Answers[scIdx]) p3Answers[scIdx] = [];
+                if (cb.checked) {
+                    if (!p3Answers[scIdx].includes(optIdx)) p3Answers[scIdx].push(optIdx);
+                } else {
+                    p3Answers[scIdx] = p3Answers[scIdx].filter(v => v !== optIdx);
+                }
+            };
+        });
+        document.getElementById('submitP3').onclick = () => {
+            let total = 0;
+            scenarios.forEach((sc, idx) => {
+                let user = p3Answers[idx] || [];
+                let correctSet = new Set(sc.correct);
+                let correctCount = user.filter(v => correctSet.has(v)).length;
+                let totalCorrect = sc.correct.length;
+                if (user.length === 0) { total += 0; return; }
+                let precision = correctCount / user.length;
+                let recall = correctCount / totalCorrect;
+                let points = (precision + recall) / 2 * SCENE_SCORE_PER;
+                total += Math.min(SCENE_SCORE_PER, Math.max(0, points));
+            });
+            scores.part3 = total;
+            document.getElementById('scorePart3').innerText = total.toFixed(2);
+            updateTotal();
+            alert(`情景得分: ${total.toFixed(2)}/30`);
+        };
+    }
+
+    // 渲染第四部分
+    function renderPart4() {
+        let html = `<div class="question-card"><h3>🎙️ 口语交互 (共${oralTasks.length}题，每题${PER_ORAL}分)</h3>
+        <p>系统播放客人语音，请用<strong>英文口语回答</strong>（作为服务员）。每回答完一题点击提交评分。</p>`;
+        oralTasks.forEach((task, idx) => {
+            html += `<div style="margin-bottom:35px; border-top:1px solid #ddd; padding-top:15px;">
+                        <button class="play-btn" id="oralAudioBtn_${idx}">▶ 播放客人语音</button>
+                        <div class="record-area">
+                            <button id="recordBtn_${idx}" style="background:#0077b6; color:white;">🎙️ 开始录音（英文回答）</button>
+                            <button id="submitOral_${idx}" style="background:#28a745; color:white;">⭐ 提交评分</button>
+                            <div class="feedback" id="oralFeed_${idx}">等待录音或手动输入</div>
+                            <div class="manual-input">
+                                <input type="text" id="manualText_${idx}" placeholder="若录音失败，手动输入英文回答" style="flex:1;">
+                                <button id="manualSubmit_${idx}" style="background:#6c757d;">📝 手动评分</button>
+                            </div>
+                        </div>
+                    </div>`;
+        });
+        html += `</div>`;
+        document.getElementById('part4').innerHTML = html;
+        for (let i=0; i<oralTasks.length; i++) {
+            const idx = i;
+            const task = oralTasks[idx];
+            const audioBtn = document.getElementById(`oralAudioBtn_${idx}`);
+            if (audioBtn) audioBtn.onclick = (e) => { e.preventDefault(); speakBritish(task.guest, audioBtn); };
+            const recordBtn = document.getElementById(`recordBtn_${idx}`);
+            const submitBtn = document.getElementById(`submitOral_${idx}`);
+            const manualInput = document.getElementById(`manualText_${idx}`);
+            const manualSubmit = document.getElementById(`manualSubmit_${idx}`);
+            const feedDiv = document.getElementById(`oralFeed_${idx}`);
+            let recognition = null;
+            let recognizedText = "";
+            recordBtn.onclick = () => {
+                if (!window.webkitSpeechRecognition && !window.SpeechRecognition) {
+                    feedDiv.innerText = "❌ 浏览器不支持语音识别，请手动输入。";
+                    return;
+                }
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                recognition = new SpeechRecognition();
+                recognition.lang = 'en-US';
+                recognition.interimResults = false;
+                recognition.maxAlternatives = 1;
+                recognition.start();
+                recordBtn.disabled = true;
+                recordBtn.innerText = "🎙️ 录音中...";
+                feedDiv.innerText = "🎤 正在聆听，请说出英文回答...";
+                recognition.onresult = (event) => {
+                    recognizedText = event.results[0][0].transcript;
+                    p4Recognized[idx] = recognizedText;
+                    feedDiv.innerHTML = `🎤 识别内容: "${recognizedText}"<br>点击【提交评分】。`;
+                    recordBtn.disabled = false;
+                    recordBtn.innerText = "🎙️ 重新录音";
+                };
+                recognition.onerror = (event) => {
+                    feedDiv.innerHTML = `⚠️ 录音错误: ${event.error}。<br>请使用手动输入。`;
+                    recordBtn.disabled = false;
+                    recordBtn.innerText = "🎙️ 开始录音";
+                };
+                recognition.onend = () => { if (recordBtn.disabled) recordBtn.disabled = false; };
+            };
+            function gradeOral(spokenText) {
+                if (!spokenText || spokenText.trim() === "") { feedDiv.innerHTML += "<br>⚠️ 未检测到回答"; return false; }
+                let lower = spokenText.toLowerCase();
+                let match = 0;
+                task.keywords.forEach(kw => { if(lower.includes(kw.toLowerCase())) match++; });
+                let rawScore = (match / task.keywords.length) * PER_ORAL;
+                if (match === 0 && lower.length > 2) rawScore = PER_ORAL * 0.2;
+                let finalScore = Math.min(PER_ORAL, rawScore + 0.5);
+                finalScore = Math.round(finalScore * 100) / 100;
+                p4Scores[idx] = finalScore;
+                let totalOral = p4Scores.reduce((a,b)=>a+b,0);
+                scores.part4 = totalOral;
+                document.getElementById('scorePart4').innerText = totalOral.toFixed(2);
+                feedDiv.innerHTML += `<br>✅ 得分: ${finalScore.toFixed(2)}/${PER_ORAL.toFixed(2)} (匹配: ${match}/${task.keywords.length})<br>💡 参考: ${task.sample}`;
+                updateTotal();
+                return true;
+            }
+            submitBtn.onclick = () => { gradeOral(recognizedText); };
+            manualSubmit.onclick = () => { gradeOral(manualInput.value.trim()); };
+        }
+    }
+
+    function updateTotal() {
+        let total = scores.part1 + scores.part2 + scores.part3 + scores.part4;
+        document.getElementById('totalScore').innerText = total.toFixed(2);
+    }
+
+    function switchPart(part) {
+        document.querySelectorAll('.part-panel').forEach(p => p.classList.remove('active-panel'));
+        document.getElementById(`part${part}`).classList.add('active-panel');
+        document.querySelectorAll('.part-btn').forEach(b => b.classList.remove('active'));
+        document.querySelector(`.part-btn[data-part="${part}"]`).classList.add('active');
+        if (part === '3') renderPart3();
+        if (part === '4') renderPart4();
+    }
+    document.querySelectorAll('.part-btn').forEach(btn => {
+        btn.onclick = () => switchPart(btn.dataset.part);
+    });
+
+    document.body.addEventListener('click', () => activateSpeechOnMobile(), { once: true });
+    document.body.addEventListener('touchstart', () => activateSpeechOnMobile(), { once: true });
+    renderPart1();
+    renderPart2();
+    renderPart3();
+    renderPart4();
+    updateTotal();
+</script>
+</body>
+</html>
